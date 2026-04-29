@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hansoll Market Insight | April 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0F2B4C;
+    --navy-mid: #1A3D62;
+    --navy-light: #2A5280;
+    --gold: #C9A447;
+    --gold-light: #E8C96A;
+    --red: #C0392B;
+    --red-light: #FDECEA;
+    --green: #1A7A4A;
+    --green-light: #E8F5EE;
+    --yellow: #D4870A;
+    --yellow-light: #FEF3E2;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --text: #1C2B3A;
+    --text-sub: #5A6A7A;
+    --border: #DDE2EA;
+    --sidebar-w: 260px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'Malgun Gothic', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 17px; }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: var(--sidebar-w); background: var(--navy); position: fixed;
+    top: 0; left: 0; height: 100vh; display: flex; flex-direction: column;
+    z-index: 100; overflow-y: auto;
+  }
+  .sb-header { padding: 24px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sb-brand { color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  .sb-title { color: #fff; font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .sb-date { color: rgba(255,255,255,0.45); font-size: 12px; margin-top: 4px; }
+  .sb-nav { flex: 1; padding: 12px 0; }
+  .nav-group { padding: 8px 0 4px; }
+  .nav-label { color: rgba(255,255,255,0.35); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 0 20px 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 20px;
+    color: rgba(255,255,255,0.65); cursor: pointer; font-size: 14px;
+    transition: all 0.18s; border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .nav-item.active { background: rgba(201,164,71,0.15); color: var(--gold); border-left-color: var(--gold); }
+  .nav-icon { font-size: 13px; width: 16px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; font-size: 10px; padding: 2px 6px; border-radius: 10px;
+    background: rgba(201,164,71,0.25); color: var(--gold); font-weight: 700;
+  }
+  .nav-badge.new { background: rgba(192,57,43,0.25); color: #e74c3c; }
+  .sb-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+  .sb-footer-text { color: rgba(255,255,255,0.3); font-size: 11px; line-height: 1.6; }
+
+  /* MAIN */
+  #main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; }
+  .topbar {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 14px 32px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title { font-size: 20px; font-weight: 700; color: var(--navy); }
+  .topbar-meta { font-size: 13px; color: var(--text-sub); }
+  .topbar-badge {
+    background: var(--gold); color: #fff; font-size: 12px; font-weight: 700;
+    padding: 3px 10px; border-radius: 4px;
+  }
+  .content { padding: 28px 32px; }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+  .section-header { margin-bottom: 24px; }
+  .section-title { font-size: 26px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .section-sub { font-size: 16px; color: var(--text-sub); }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--card); border-radius: 10px; padding: 20px;
+    border: 1px solid var(--border); position: relative; overflow: hidden;
+  }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold); }
+  .kpi-card.red::before { background: var(--red); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.blue::before { background: #2980B9; }
+  .kpi-label { font-size: 13px; color: var(--text-sub); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .kpi-value { font-size: 36px; font-weight: 800; color: var(--navy); line-height: 1; margin-bottom: 6px; }
+  .kpi-value.red { color: var(--red); }
+  .kpi-value.gold { color: var(--gold); }
+  .kpi-sub { font-size: 15px; color: var(--text-sub); }
+  .kpi-change { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-top: 6px; }
+  .kpi-change.up { background: #fdecea; color: var(--red); }
+  .kpi-change.down { background: var(--green-light); color: var(--green); }
+  .kpi-change.warn { background: var(--yellow-light); color: var(--yellow); }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .grid-6040 { display: grid; grid-template-columns: 6fr 4fr; gap: 16px; margin-bottom: 20px; }
+  .grid-4060 { display: grid; grid-template-columns: 4fr 6fr; gap: 16px; margin-bottom: 20px; }
+
+  /* CARD */
+  .card { background: var(--card); border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+  .card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .card-title { font-size: 16px; font-weight: 700; color: var(--navy); }
+  .card-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  .card-tag.red { background: var(--red-light); color: var(--red); }
+  .card-tag.yellow { background: var(--yellow-light); color: var(--yellow); }
+  .card-tag.green { background: var(--green-light); color: var(--green); }
+  .card-tag.navy { background: rgba(15,43,76,0.08); color: var(--navy); }
+  .card-body { padding: 18px; }
+
+  /* ALERT CARDS */
+  .alert-list { display: flex; flex-direction: column; gap: 10px; }
+  .alert-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; border-left: 4px solid; }
+  .alert-item.red { background: var(--red-light); border-color: var(--red); }
+  .alert-item.yellow { background: var(--yellow-light); border-color: var(--yellow); }
+  .alert-item.green { background: var(--green-light); border-color: var(--green); }
+  .alert-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .alert-dot.red { background: var(--red); }
+  .alert-dot.yellow { background: var(--yellow); }
+  .alert-dot.green { background: var(--green); }
+  .alert-text { font-size: 15px; line-height: 1.5; color: var(--text); }
+  .alert-text strong { display: block; font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+
+  /* INSIGHT BLOCKS */
+  .insight-block { margin-bottom: 20px; }
+  .insight-block:last-child { margin-bottom: 0; }
+  .insight-label {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+    font-weight: 700; color: var(--gold); letter-spacing: 0.5px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .insight-label::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--gold); border-radius: 2px; }
+  .insight-title { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .insight-body { font-size: 16px; line-height: 1.7; color: var(--text-sub); }
+  .insight-body strong { color: var(--text); }
+  .highlight-num { font-size: 22px; font-weight: 800; color: var(--navy); }
+  .highlight-num.red { color: var(--red); }
+  .highlight-num.gold { color: var(--gold); }
+
+  /* STAT ROW */
+  .stat-row { display: flex; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: center; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-name { flex: 1; font-size: 15px; color: var(--text); font-weight: 500; }
+  .stat-value { font-size: 17px; font-weight: 700; color: var(--navy); width: 80px; text-align: right; }
+  .stat-change { font-size: 12px; font-weight: 700; width: 60px; text-align: right; }
+  .stat-change.up-bad { color: var(--red); }
+  .stat-change.up-good { color: var(--green); }
+  .stat-change.down-bad { color: var(--red); }
+  .stat-change.down-good { color: var(--green); }
+  .stat-bar-wrap { width: 100px; height: 6px; background: #EEF0F4; border-radius: 3px; }
+  .stat-bar { height: 6px; border-radius: 3px; }
+
+  /* RISK TABLE */
+  .risk-table { width: 100%; border-collapse: collapse; }
+  .risk-table th { background: rgba(15,43,76,0.05); color: var(--navy); font-size: 12px; font-weight: 700; padding: 10px 14px; text-align: left; border-bottom: 2px solid var(--border); }
+  .risk-table td { padding: 11px 14px; font-size: 13.5px; color: var(--text); border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+  .risk-table tr:last-child td { border-bottom: none; }
+  .risk-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: var(--border); }
+  .tl-item { position: relative; margin-bottom: 18px; }
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-dot { position: absolute; left: -20px; top: 4px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--card); }
+  .tl-date { font-size: 12px; color: var(--text-sub); font-weight: 600; margin-bottom: 4px; }
+  .tl-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .tl-body { font-size: 15px; color: var(--text-sub); line-height: 1.6; }
+
+  /* COMING SOON */
+  .coming-soon {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 400px; gap: 16px; color: var(--text-sub);
+  }
+  .coming-soon-icon { font-size: 48px; }
+  .coming-soon h3 { font-size: 20px; font-weight: 700; color: var(--navy); }
+  .coming-soon p { font-size: 14px; text-align: center; max-width: 320px; line-height: 1.6; }
+
+  /* CHART containers */
+  .chart-wrap { position: relative; padding: 8px 0; }
+  .chart-h200 { height: 200px; }
+  .chart-h240 { height: 240px; }
+  .chart-h280 { height: 280px; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* PILL tags */
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-right: 4px; }
+  .pill.red { background: var(--red-light); color: var(--red); }
+  .pill.yellow { background: var(--yellow-light); color: var(--yellow); }
+  .pill.green { background: var(--green-light); color: var(--green); }
+  .pill.navy { background: rgba(15,43,76,0.08); color: var(--navy); }
+
+  /* HANSOLL IMPACT BOX */
+  .impact-box {
+    background: linear-gradient(135deg, rgba(15,43,76,0.04) 0%, rgba(201,164,71,0.06) 100%);
+    border: 1px solid rgba(201,164,71,0.3); border-radius: 8px; padding: 14px 16px; margin-top: 16px;
+  }
+  .impact-box-title { font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .impact-box-body { font-size: 15px; color: var(--text); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sb-header">
+    <div class="sb-brand">Hansoll Textile</div>
+    <div class="sb-title">Monthly Market<br>Intelligence Report</div>
+    <div class="sb-date">April 2026 | 3월 데이터 기준</div>
+  </div>
+  <div class="sb-nav">
+    <div class="nav-group">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="showSection('execsummary',this)">
+        <span class="nav-icon">⭐</span> Executive Summary
+      </div>
+      <div class="nav-item" onclick="showSection('trends',this)">
+        <span class="nav-icon">💡</span> 4월 트렌드 & 인사이트
+      </div>
+      <div class="nav-item" onclick="showSection('dashboard',this)">
+        <span class="nav-icon">▦</span> Dashboard
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Sections</div>
+      <div class="nav-item" onclick="showSection('macro',this)">
+        <span class="nav-icon">🌍</span> 거시경제 & 지정학
+        <span class="nav-badge new">HOT</span>
+      </div>
+      <div class="nav-item" onclick="showSection('trade',this)">
+        <span class="nav-icon">⚖</span> Tariffs & Trade Policy
+        <span class="nav-badge new">↑</span>
+      </div>
+      <div class="nav-item" onclick="showSection('retail',this)">
+        <span class="nav-icon">🏬</span> Retail & Brands
+      </div>
+      <div class="nav-item" onclick="showSection('ussales',this)">
+        <span class="nav-icon">📊</span> US Retail Sales
+      </div>
+      <div class="nav-item" onclick="showSection('supply',this)">
+        <span class="nav-icon">🔗</span> Supply Chain Risk
+        <span class="nav-badge new">!</span>
+      </div>
+      <div class="nav-item" onclick="showSection('ai',this)">
+        <span class="nav-icon">🤖</span> AI & Commerce
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Coming Soon</div>
+      <div class="nav-item" onclick="showSection('imports',this)" style="opacity:0.5;">
+        <span class="nav-icon">🚢</span> US Imports by Country
+      </div>
+      <div class="nav-item" onclick="showSection('stocks',this)" style="opacity:0.5;">
+        <span class="nav-icon">📈</span> Buyer & Competitor Stock
+      </div>
+    </div>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-footer-text">Corporate Strategic Marketing<br>Market Intelligence Team<br>April 2026</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-title">Hansoll Market Insight</div>
+    <div class="topbar-meta">April 2026 | Based on March 2026 Data</div>
+    <div class="topbar-badge">April 2026</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══════════ EXECUTIVE SUMMARY ══════════ -->
+    <div id="sec-execsummary" class="section active">
+      <div class="section-header">
+        <div class="section-title">Executive Summary</div>
+        <div class="section-sub">April 2026 — 이달의 핵심 상황 요약</div>
+      </div>
+
+      <!-- This Month Banner -->
+      <div style="background:linear-gradient(135deg,#0F2B4C 0%,#1A3D62 100%);border-radius:12px;padding:30px 36px;margin-bottom:24px;">
+        <div style="font-size:11px;font-weight:700;color:#C9A447;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;">This Month in Brief</div>
+        <div style="font-size:19px;font-weight:500;color:#fff;line-height:1.65;max-width:900px;">
+          호르무즈 해협 분쟁으로 유가가 배럴당 $100을 돌파하고 합성섬유 원자재 가격이 최대 25% 급등했다.
+          같은 시기 미국 소비자심리지수는 47.6으로 2008년 금융위기 이후 최저를 기록했으며,
+          미국 관세 체계는 대법원 판결로 기존 IEEPA 관세가 무효화된 뒤 새로운 대체 입법이 진행 중이다.
+        </div>
+      </div>
+
+      <!-- 6대 핵심 지표 -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;">
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE2EA;padding:22px 24px;border-left:5px solid #C0392B;">
+          <div style="font-size:12px;color:#5A6A7A;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">WTI 유가</div>
+          <div style="font-size:40px;font-weight:800;color:#C0392B;line-height:1;">$100+</div>
+          <div style="font-size:14px;color:#1C2B3A;margin-top:8px;">배럴당 / YTD +48%</div>
+          <div style="margin-top:10px;font-size:13px;color:#5A6A7A;line-height:1.5;">호르무즈 해협 봉쇄 영향. 합성섬유 원자재(폴리에스터 등) +15~25% 비상 인상.</div>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE2EA;padding:22px 24px;border-left:5px solid #C0392B;">
+          <div style="font-size:12px;color:#5A6A7A;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">소비자심리지수</div>
+          <div style="font-size:40px;font-weight:800;color:#C0392B;line-height:1;">47.6</div>
+          <div style="font-size:14px;color:#1C2B3A;margin-top:8px;">U. of Michigan / 4월</div>
+          <div style="margin-top:10px;font-size:13px;color:#5A6A7A;line-height:1.5;">2008년 금융위기 이후 최저 수준. 1년 기대 인플레이션 6.7%로 급등.</div>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE2EA;padding:22px 24px;border-left:5px solid #D4870A;">
+          <div style="font-size:12px;color:#5A6A7A;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">인플레이션</div>
+          <div style="font-size:40px;font-weight:800;color:#D4870A;line-height:1;">3.3%</div>
+          <div style="font-size:14px;color:#1C2B3A;margin-top:8px;">YoY / 3월 기준</div>
+          <div style="margin-top:10px;font-size:13px;color:#5A6A7A;line-height:1.5;">명목 소매판매 +4.0%이나 실질 소비지출은 +0.1%. 인플레이션이 성장 수치를 과장.</div>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE2EA;padding:22px 24px;border-left:5px solid #D4870A;">
+          <div style="font-size:12px;color:#5A6A7A;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">관세 체계</div>
+          <div style="font-size:40px;font-weight:800;color:#D4870A;line-height:1;">전환 중</div>
+          <div style="font-size:14px;color:#1C2B3A;margin-top:8px;">Section 122 → 7월 24일 만료</div>
+          <div style="margin-top:10px;font-size:13px;color:#5A6A7A;line-height:1.5;">IEEPA 무효 후 Section 122(10%) 임시 유지. Section 301 신규 조사 16개국 진행 중.</div>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE2EA;padding:22px 24px;border-left:5px solid #C0392B;">
+          <div style="font-size:12px;color:#5A6A7A;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">UFLPA — 의류 단속</div>
+          <div style="font-size:40px;font-weight:800;color:#C0392B;line-height:1;">22%</div>
+          <div style="font-size:14px;color:#1C2B3A;margin-top:8px;">전체 억류 중 의류 비중</div>
+          <div style="margin-top:10px;font-size:13px;color:#5A6A7A;line-height:1.5;">캄보디아발 억류 전월비 +400% 급증. 동남아·중남미 우회 소싱 집중 단속.</div>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE2EA;padding:22px 24px;border-left:5px solid #1A7A4A;">
+          <div style="font-size:12px;color:#5A6A7A;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">US Retail — 의류</div>
+          <div style="font-size:40px;font-weight:800;color:#1A7A4A;line-height:1;">+3.2%</div>
+          <div style="font-size:14px;color:#1C2B3A;margin-top:8px;">Clothing & Accessories YoY</div>
+          <div style="margin-top:10px;font-size:13px;color:#5A6A7A;line-height:1.5;">의류 소매는 성장 유지. General Merchandise +2.8%, 온라인 +6.9%.</div>
+        </div>
+      </div>
+
+      <!-- 리스크 vs 안정 요인 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE2EA;overflow:hidden;">
+          <div style="background:#C0392B;padding:14px 20px;display:flex;align-items:center;gap:10px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.6);"></div>
+            <div style="font-size:14px;font-weight:700;color:#fff;">주요 리스크 요인</div>
+          </div>
+          <div style="padding:4px 0;">
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid #EEF0F4;">
+              <div style="font-size:20px;color:#C0392B;margin-top:2px;">↑</div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#1C2B3A;margin-bottom:3px;">원자재 원가 상승</div>
+                <div style="font-size:13px;color:#5A6A7A;line-height:1.5;">호르무즈 봉쇄 → 유가 +48%, 합성섬유 원료 최대 +25%. 의류 생산 원가 전반에 영향.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid #EEF0F4;">
+              <div style="font-size:20px;color:#C0392B;margin-top:2px;">↑</div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#1C2B3A;margin-bottom:3px;">UFLPA 의류 단속 강화</div>
+                <div style="font-size:13px;color:#5A6A7A;line-height:1.5;">캄보디아발 억류 +400%. 동남아·중남미 우회 소싱 전반에 통관 검증 강화.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid #EEF0F4;">
+              <div style="font-size:20px;color:#C0392B;margin-top:2px;">↑</div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#1C2B3A;margin-bottom:3px;">관세 체계 불확실성</div>
+                <div style="font-size:13px;color:#5A6A7A;line-height:1.5;">7월 이후 체계 미확정. Section 301 베트남·인도네시아 등 포함 16개국 조사 중.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;">
+              <div style="font-size:20px;color:#C0392B;margin-top:2px;">↑</div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#1C2B3A;margin-bottom:3px;">소비 심리 악화</div>
+                <div style="font-size:13px;color:#5A6A7A;line-height:1.5;">U. Michigan 지수 47.6. 실질 소비 거의 정체. 중가 브랜드 중심 수요 둔화 신호.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE2EA;overflow:hidden;">
+          <div style="background:#1A7A4A;padding:14px 20px;display:flex;align-items:center;gap:10px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.6);"></div>
+            <div style="font-size:14px;font-weight:700;color:#fff;">안정 요인</div>
+          </div>
+          <div style="padding:4px 0;">
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid #EEF0F4;">
+              <div style="font-size:20px;color:#1A7A4A;margin-top:2px;">→</div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#1C2B3A;margin-bottom:3px;">Walmart·Target 투자 지속</div>
+                <div style="font-size:13px;color:#5A6A7A;line-height:1.5;">대형 유통사 오프라인 Fulfillment Hub 전환 투자 지속. 소매 구조 내 Big-box 위상 강화.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid #EEF0F4;">
+              <div style="font-size:20px;color:#1A7A4A;margin-top:2px;">→</div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#1C2B3A;margin-bottom:3px;">의류 소매 성장 유지</div>
+                <div style="font-size:13px;color:#5A6A7A;line-height:1.5;">Clothing & Accessories +3.2% YoY. 소비 둔화 속에서도 의류 카테고리는 성장 흐름 지속.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid #EEF0F4;">
+              <div style="font-size:20px;color:#1A7A4A;margin-top:2px;">→</div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#1C2B3A;margin-bottom:3px;">CAPE 관세 환급 가동</div>
+                <div style="font-size:13px;color:#5A6A7A;line-height:1.5;">IEEPA 무효화에 따른 $175~182B 규모 환급 진행. 수입업체 유동성에 긍정적.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;">
+              <div style="font-size:20px;color:#1A7A4A;margin-top:2px;">→</div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#1C2B3A;margin-bottom:3px;">UFLPA 통관 허용률 개선</div>
+                <div style="font-size:13px;color:#5A6A7A;line-height:1.5;">업계 전반 통관 허용률 23% → 60%로 개선. 서류 완비 기업 통관 정상화 진행 중.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ 4월 트렌드 & 인사이트 ══════════ -->
+    <div id="sec-trends" class="section">
+      <div class="section-header">
+        <div class="section-title">4월 트렌드 & 인사이트</div>
+        <div class="section-sub">April 2026 — 글로벌 의류·소매 시장 5대 핵심 흐름</div>
+      </div>
+
+      <!-- 트렌드 1 -->
+      <div style="background:#fff;border-radius:12px;border:1px solid #DDE2EA;margin-bottom:16px;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:200px 1fr;min-height:140px;">
+          <div style="background:linear-gradient(160deg,#C0392B 0%,#922B21 100%);padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:42px;font-weight:800;color:rgba(255,255,255,0.25);line-height:1;">01</div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">원자재 & 물류</div>
+              <div style="font-size:17px;font-weight:700;color:#fff;line-height:1.3;">유가·원자재<br>가격 충격</div>
+            </div>
+          </div>
+          <div style="padding:28px 32px;display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:center;">
+            <div>
+              <div style="font-size:16px;font-weight:700;color:#0F2B4C;margin-bottom:12px;">호르무즈 봉쇄로 에너지·합성섬유 원료 가격이 동반 폭등했다</div>
+              <div style="font-size:14px;color:#5A6A7A;line-height:1.7;">WTI 유가가 배럴당 $100을 돌파(YTD +48%)하면서 폴리에스터 등 합성섬유의 핵심 원료인 메탄올 가격도 급등했다. Teijin Frontier, Eastman, Coim U.S.A. 등 주요 원자재 공급사들은 폴리에스터 제품과 원사 가격을 최소 15%에서 최대 25%까지 비상 인상했다. 해상운임도 중동 경유 노선 차질로 추가 상승 압박을 받고 있다.</div>
+            </div>
+            <div style="background:#FEF0EE;border-radius:10px;padding:20px;text-align:center;">
+              <div style="font-size:48px;font-weight:800;color:#C0392B;line-height:1;">+48%</div>
+              <div style="font-size:13px;color:#922B21;font-weight:600;margin-top:6px;">WTI 유가 YTD 상승</div>
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(192,57,43,0.2);">
+                <div style="font-size:13px;color:#5A6A7A;">합성섬유 원자재</div>
+                <div style="font-size:24px;font-weight:800;color:#C0392B;">+15~25%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 트렌드 2 -->
+      <div style="background:#fff;border-radius:12px;border:1px solid #DDE2EA;margin-bottom:16px;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:200px 1fr;min-height:140px;">
+          <div style="background:linear-gradient(160deg,#1A4A7A 0%,#0F2B4C 100%);padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:42px;font-weight:800;color:rgba(255,255,255,0.25);line-height:1;">02</div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">관세·통상</div>
+              <div style="font-size:17px;font-weight:700;color:#fff;line-height:1.3;">미국 관세<br>체계 재편</div>
+            </div>
+          </div>
+          <div style="padding:28px 32px;">
+            <div style="font-size:16px;font-weight:700;color:#0F2B4C;margin-bottom:12px;">기존 관세 체계가 무효화되고 새로운 입법이 진행되는 과도기</div>
+            <div style="font-size:14px;color:#5A6A7A;line-height:1.7;margin-bottom:16px;">미국 대법원이 IEEPA(국제긴급경제권한법)에 근거한 15% 보편관세를 헌법 위반으로 무효화했다. 행정부는 즉각 무역법 Section 122를 발동해 10% 보편관세를 재부과했으나 이 조치는 7월 24일 만료 예정이다. USTR은 3월 베트남·인도네시아 등 16개국을 대상으로 Section 301 신규 조사를 개시했다. 별도로, 수입 관세 산정 기준을 최초 거래가격에서 미국 수출 직전 가격으로 바꾸는 법안(<span style="color:#0F2B4C;font-weight:600;">First Sale Rule 폐지 — 지금은 벤더·중간상·바이어 간 최초 거래가로 관세를 매기는 구조</span>)이 상원에 발의된 상태다.</div>
+            <!-- 관세 타임라인 -->
+            <div style="display:flex;align-items:center;gap:0;background:#F4F6F9;border-radius:8px;overflow:hidden;">
+              <div style="flex:1;padding:12px 14px;border-right:2px solid #DDE2EA;text-align:center;">
+                <div style="font-size:11px;color:#5A6A7A;font-weight:600;margin-bottom:4px;">무효</div>
+                <div style="font-size:13px;font-weight:700;color:#C0392B;">IEEPA 15%</div>
+                <div style="font-size:11px;color:#5A6A7A;margin-top:2px;">대법원 판결</div>
+              </div>
+              <div style="font-size:18px;color:#5A6A7A;padding:0 8px;">→</div>
+              <div style="flex:1;padding:12px 14px;border-right:2px solid #DDE2EA;text-align:center;background:#FEF3E2;">
+                <div style="font-size:11px;color:#D4870A;font-weight:600;margin-bottom:4px;">현행 (임시)</div>
+                <div style="font-size:13px;font-weight:700;color:#D4870A;">Sec.122 10%</div>
+                <div style="font-size:11px;color:#5A6A7A;margin-top:2px;">~7월 24일</div>
+              </div>
+              <div style="font-size:18px;color:#5A6A7A;padding:0 8px;">→</div>
+              <div style="flex:1;padding:12px 14px;text-align:center;background:#EEF0F4;">
+                <div style="font-size:11px;color:#5A6A7A;font-weight:600;margin-bottom:4px;">예정 (미확정)</div>
+                <div style="font-size:13px;font-weight:700;color:#0F2B4C;">Sec.301</div>
+                <div style="font-size:11px;color:#5A6A7A;margin-top:2px;">16개국 조사 중</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 트렌드 3 -->
+      <div style="background:#fff;border-radius:12px;border:1px solid #DDE2EA;margin-bottom:16px;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:200px 1fr;min-height:140px;">
+          <div style="background:linear-gradient(160deg,#6C3483 0%,#4A235A 100%);padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:42px;font-weight:800;color:rgba(255,255,255,0.25);line-height:1;">03</div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">소매 구조</div>
+              <div style="font-size:17px;font-weight:700;color:#fff;line-height:1.3;">점포 양극화<br>심화</div>
+            </div>
+          </div>
+          <div style="padding:28px 32px;display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start;">
+            <div>
+              <div style="font-size:16px;font-weight:700;color:#0F2B4C;margin-bottom:12px;">대형 유통사는 투자를 확대하고, 중소형 전문점·백화점은 구조조정에 직면하고 있다</div>
+              <div style="font-size:14px;color:#5A6A7A;line-height:1.7;">UBS 보고서에 따르면 향후 5년 내 미국에서 약 40,000개 물리적 매장이 폐쇄될 것으로 전망된다. QVC Group은 $5B 부채를 감당하지 못하고 파산 보호를 신청했다. 반면 Walmart와 Target은 폐점 흐름에 역행해 매장을 Fulfillment Hub(빠른 배송 거점)로 전환하는 데 수십억 달러를 투자하고 있다. Lululemon은 경쟁 심화에 대응해 Nike 출신 인사를 신임 CEO로 영입했으며, Primark는 2027년 런던 증시 단독 상장을 추진 중이다.</div>
+            </div>
+            <div>
+              <div style="background:#F4F6F9;border-radius:10px;padding:16px 18px;margin-bottom:10px;">
+                <div style="font-size:12px;color:#5A6A7A;font-weight:600;margin-bottom:6px;">5년 내 폐점 전망</div>
+                <div style="font-size:36px;font-weight:800;color:#6C3483;">40,000</div>
+                <div style="font-size:13px;color:#5A6A7A;">매장 / UBS 추산</div>
+              </div>
+              <div style="background:#FEF0EE;border-radius:10px;padding:14px 18px;">
+                <div style="font-size:12px;color:#5A6A7A;font-weight:600;margin-bottom:4px;">QVC 파산</div>
+                <div style="font-size:22px;font-weight:800;color:#C0392B;">$5B 부채</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 트렌드 4 -->
+      <div style="background:#fff;border-radius:12px;border:1px solid #DDE2EA;margin-bottom:16px;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:200px 1fr;min-height:140px;">
+          <div style="background:linear-gradient(160deg,#D4870A 0%,#9A5F0A 100%);padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:42px;font-weight:800;color:rgba(255,255,255,0.25);line-height:1;">04</div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">공급망</div>
+              <div style="font-size:17px;font-weight:700;color:#fff;line-height:1.3;">UFLPA<br>단속 변화</div>
+            </div>
+          </div>
+          <div style="padding:28px 32px;">
+            <div style="font-size:16px;font-weight:700;color:#0F2B4C;margin-bottom:12px;">UFLPA 단속 대상이 자동차에서 소비재·의류로 이동했으며, 캄보디아발 억류가 급증했다</div>
+            <div style="font-size:14px;color:#5A6A7A;line-height:1.7;margin-bottom:16px;">
+              UFLPA(위구르 강제노동 방지법 — 신장 위구르 지역에서 생산된 물품의 미국 수입을 원칙적으로 금지하는 법)의 집행 대상이 변화하고 있다. 과거 59%를 차지했던 자동차·항공우주 부문은 11%로 급감한 반면, 소비재(34%)와 의류(22%)가 주요 단속 대상으로 부상했다. 특히 캄보디아발 억류 건이 전월 대비 400% 폭증했다. 반면 업계 전반의 통관 허용률은 전년 23%에서 60%로 개선됐다.
+            </div>
+            <!-- UFLPA 단속 변화 시각화 -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div style="background:#F4F6F9;border-radius:8px;padding:14px 16px;">
+                <div style="font-size:12px;color:#5A6A7A;font-weight:600;margin-bottom:10px;">부문별 단속 비중 변화</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="font-size:12px;color:#5A6A7A;width:80px;">소비재</div>
+                    <div style="flex:1;background:#DDE2EA;border-radius:3px;height:8px;"><div style="width:34%;height:100%;background:#D4870A;border-radius:3px;"></div></div>
+                    <div style="font-size:12px;font-weight:700;color:#D4870A;width:30px;">34%</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="font-size:12px;color:#5A6A7A;width:80px;">의류</div>
+                    <div style="flex:1;background:#DDE2EA;border-radius:3px;height:8px;"><div style="width:22%;height:100%;background:#C0392B;border-radius:3px;"></div></div>
+                    <div style="font-size:12px;font-weight:700;color:#C0392B;width:30px;">22%</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="font-size:12px;color:#5A6A7A;width:80px;">자동차</div>
+                    <div style="flex:1;background:#DDE2EA;border-radius:3px;height:8px;"><div style="width:11%;height:100%;background:#95A5A6;border-radius:3px;"></div></div>
+                    <div style="font-size:12px;font-weight:700;color:#5A6A7A;width:30px;">11%</div>
+                  </div>
+                  <div style="font-size:11px;color:#95A5A6;margin-top:2px;">* 과거 자동차 59% → 11%로 급감</div>
+                </div>
+              </div>
+              <div style="background:#FEF0EE;border-radius:8px;padding:14px 16px;">
+                <div style="font-size:12px;color:#922B21;font-weight:600;margin-bottom:8px;">캄보디아발 억류</div>
+                <div style="font-size:36px;font-weight:800;color:#C0392B;line-height:1;">+400%</div>
+                <div style="font-size:13px;color:#5A6A7A;margin-top:6px;">전월 대비</div>
+                <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(192,57,43,0.2);">
+                  <div style="font-size:12px;color:#5A6A7A;">통관 허용률</div>
+                  <div style="font-size:22px;font-weight:800;color:#1A7A4A;">60%</div>
+                  <div style="font-size:11px;color:#5A6A7A;">전년 23% → 60%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 트렌드 5 -->
+      <div style="background:#fff;border-radius:12px;border:1px solid #DDE2EA;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:200px 1fr;min-height:140px;">
+          <div style="background:linear-gradient(160deg,#1A7A4A 0%,#0F5132 100%);padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:42px;font-weight:800;color:rgba(255,255,255,0.25);line-height:1;">05</div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">AI</div>
+              <div style="font-size:17px;font-weight:700;color:#fff;line-height:1.3;">Agentic<br>Commerce</div>
+            </div>
+          </div>
+          <div style="padding:28px 32px;display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start;">
+            <div>
+              <div style="font-size:16px;font-weight:700;color:#0F2B4C;margin-bottom:12px;">AI가 소비자 대신 제품을 검색·비교·구매하는 Agentic Commerce가 본격화됐다</div>
+              <div style="font-size:14px;color:#5A6A7A;line-height:1.7;">Agentic Commerce는 AI 에이전트가 소비자의 선호·예산·이력을 학습해 제품 선별과 결제까지 자율적으로 수행하는 방식이다. Quad 조사에 따르면 Millennial·Gen Z의 62%가 AI 쇼핑 도구를 매장 직원보다 신뢰한다고 응답했다. Amazon은 Anthropic에 $25B를 추가 투자해 Claude 모델을 AWS 엔터프라이즈에 통합했다. Walmart는 35,000명 기술 인력을 활용한 자체 AI 플랫폼 'Squiggly'와 'Sparky'를 구축해 2,100개 이상 매장에 적용 중이다. Gap은 AI 기반 공급망 품질 플랫폼 'Inspectorio'를 전사 도입했다.</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="background:#E8F5EE;border-radius:10px;padding:14px 16px;">
+                <div style="font-size:12px;color:#1A7A4A;font-weight:600;margin-bottom:4px;">Amazon → Anthropic 투자</div>
+                <div style="font-size:28px;font-weight:800;color:#1A7A4A;">$25B</div>
+              </div>
+              <div style="background:#F4F6F9;border-radius:10px;padding:14px 16px;">
+                <div style="font-size:12px;color:#5A6A7A;font-weight:600;margin-bottom:4px;">AI 쇼핑 신뢰 (Gen Z·Millennial)</div>
+                <div style="font-size:28px;font-weight:800;color:#0F2B4C;">62%</div>
+                <div style="font-size:12px;color:#5A6A7A;">매장 직원보다 AI 신뢰</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <div id="sec-dashboard" class="section">
+      <div class="section-header">
+        <div class="section-title">Executive Dashboard</div>
+        <div class="section-sub">2026년 4월 핵심 지표 요약 — 이달의 가장 중요한 숫자들</div>
+      </div>
+
+      <!-- KPI 카드 -->
+      <div class="kpi-grid">
+        <div class="kpi-card red">
+          <div class="kpi-label">WTI 유가 (4월)</div>
+          <div class="kpi-value red">$100+</div>
+          <div class="kpi-sub">Brent 동반 $100 돌파</div>
+          <span class="kpi-change up">▲ +48% YTD</span>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">소비자심리지수 (U.Mich.)</div>
+          <div class="kpi-value red">47.6</div>
+          <div class="kpi-sub">2008 금융위기 이후 최저</div>
+          <span class="kpi-change up">▼ 역대 최저권</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">US Retail Sales (3월)</div>
+          <div class="kpi-value gold">+4.0%</div>
+          <div class="kpi-sub">전년 대비 / MoM +1.7%</div>
+          <span class="kpi-change warn">실질소비 +0.1%에 불과</span>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">인플레이션 (3월)</div>
+          <div class="kpi-value red">3.3%</div>
+          <div class="kpi-sub">YoY / 재반등 신호</div>
+          <span class="kpi-change up">▲ 재가속</span>
+        </div>
+      </div>
+
+      <!-- 차트 + 알림 -->
+      <div class="grid-6040">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">이달의 핵심 리스크 레이더</div>
+            <div class="card-tag red">HIGH RISK</div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap chart-h240">
+              <canvas id="riskRadar"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">주요 Alert</div>
+            <div class="card-tag red">4건 긴급</div>
+          </div>
+          <div class="card-body">
+            <div class="alert-list">
+              <div class="alert-item red">
+                <div class="alert-dot red"></div>
+                <div class="alert-text">
+                  <strong>🔴 호르무즈 해협 봉쇄 — 합성섬유 원료 +15~25% 인상</strong>
+                  폴리에스터 등 원자재 비상 가격 인상. 한솔 니트 소재 원가 직접 영향권.
+                </div>
+              </div>
+              <div class="alert-item red">
+                <div class="alert-dot red"></div>
+                <div class="alert-text">
+                  <strong>🔴 캄보디아 UFLPA 억류 전월비 +400%</strong>
+                  중남미·동남아 우회 소싱 단속 본격화. Cambo Unisoll 즉각 대응 필요.
+                </div>
+              </div>
+              <div class="alert-item yellow">
+                <div class="alert-dot yellow"></div>
+                <div class="alert-text">
+                  <strong>🟡 First Sale Rule 폐지 법안 — 상원 발의</strong>
+                  바이어 원가구조 변화 시 납품단가 재협상 압박 가능성.
+                </div>
+              </div>
+              <div class="alert-item yellow">
+                <div class="alert-dot yellow"></div>
+                <div class="alert-text">
+                  <strong>🟡 Section 122 관세 7월 24일 만료 예정</strong>
+                  Section 301 전환 논의 가속. 베트남·인도네시아 포함 16개국 신규 조사.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 섹션별 한줄 요약 -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title">섹션별 핵심 한 줄 요약</div>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <table style="width:100%; border-collapse:collapse;">
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:13px 18px; width:200px; font-weight:700; font-size:16px; color:var(--navy);">🌍 거시경제 & 지정학</td>
+              <td style="padding:13px 18px; font-size:16px; color:var(--text-sub); line-height:1.5;">호르무즈 봉쇄로 유가·원자재 폭등. 소비심리 역대 최저 — <strong>한솔 원가·수요 동시 압박</strong></td>
+              <td style="padding:13px 18px; width:80px;"><span class="pill red">긴급</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:13px 18px; font-weight:700; font-size:16px; color:var(--navy);">⚖ Tariffs & Trade</td>
+              <td style="padding:13px 18px; font-size:16px; color:var(--text-sub); line-height:1.5;">IEEPA 무효화 → Section 122 임시 유지, Section 301 본격화. UFLPA 의류 단속 22%로 확대 — <strong>컴플라이언스 대응 필수</strong></td>
+              <td style="padding:13px 18px;"><span class="pill red">고위험</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:13px 18px; font-weight:700; font-size:16px; color:var(--navy);">🏬 Retail & Brands</td>
+              <td style="padding:13px 18px; font-size:16px; color:var(--text-sub); line-height:1.5;">40,000개 폐점 전망. Walmart·Target 역행 투자. QVC 파산, Lululemon CEO 교체 — <strong>바이어 재무 건전성 차별화</strong></td>
+              <td style="padding:13px 18px;"><span class="pill yellow">모니터링</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:13px 18px; font-weight:700; font-size:16px; color:var(--navy);">📊 US Retail Sales</td>
+              <td style="padding:13px 18px; font-size:16px; color:var(--text-sub); line-height:1.5;">명목 +4.0% 성장이나 실질소비 +0.1% — Clothing +3.2%, Nonstore +6.9% 성장 지속. 온라인 시프트 가속</td>
+              <td style="padding:13px 18px;"><span class="pill yellow">주시</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:13px 18px; font-weight:700; font-size:16px; color:var(--navy);">🔗 Supply Chain</td>
+              <td style="padding:13px 18px; font-size:16px; color:var(--text-sub); line-height:1.5;">캄보디아 노동 위기 (태국 국경 갈등으로 100만+ 귀국) + UFLPA 4배 급증 — <strong>Cambo Unisoll 리스크 상승</strong></td>
+              <td style="padding:13px 18px;"><span class="pill red">긴급</span></td>
+            </tr>
+            <tr>
+              <td style="padding:13px 18px; font-weight:700; font-size:16px; color:var(--navy);">🤖 AI & Commerce</td>
+              <td style="padding:13px 18px; font-size:16px; color:var(--text-sub); line-height:1.5;">Agentic Commerce 본격화. Amazon→Anthropic $25B. Walmart 자체 AI 플랫폼(Squiggly). <strong>바이어의 AI 구매 패턴 변화 주시</strong></td>
+              <td style="padding:13px 18px;"><span class="pill navy">전략</span></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ 거시경제 ══════════ -->
+    <div id="sec-macro" class="section">
+      <div class="section-header">
+        <div class="section-title">거시경제 & 지정학적 리스크</div>
+        <div class="section-sub">호르무즈 해협 봉쇄와 글로벌 공급망의 연쇄 충격 — April 2026</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card red">
+          <div class="kpi-label">WTI 유가</div>
+          <div class="kpi-value red">$100+</div>
+          <div class="kpi-sub">배럴당 / 호르무즈 봉쇄</div>
+          <span class="kpi-change up">▲ +48% 급등</span>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">소비자심리지수</div>
+          <div class="kpi-value red">47.6</div>
+          <div class="kpi-sub">U. of Michigan (4월)</div>
+          <span class="kpi-change up">▼ 2008 수준 하회</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">1년 기대 인플레이션</div>
+          <div class="kpi-value gold">6.7%</div>
+          <div class="kpi-sub">소비자 예상치</div>
+          <span class="kpi-change up">▲ 역대급 급등</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">합성섬유 원자재 인상</div>
+          <div class="kpi-value red">+25%</div>
+          <div class="kpi-sub">폴리에스터 등 최대</div>
+          <span class="kpi-change up">▲ 비상 조치 발동</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">호르무즈 해협 봉쇄 — 의류산업 파급 경로</div>
+            <div class="card-tag red">CRITICAL</div>
+          </div>
+          <div class="card-body">
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-dot" style="background:#C0392B;"></div>
+                <div class="tl-date">Trigger</div>
+                <div class="tl-title">미-이란 분쟁 격화 → 호르무즈 봉쇄</div>
+                <div class="tl-body">파키스탄 중재로 2주 정전 협의 중. 봉쇄 장기화 시 에너지·물류 충격 상시화.</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot" style="background:#E67E22;"></div>
+                <div class="tl-date">1차 충격</div>
+                <div class="tl-title">원유·메탄올 가격 폭등</div>
+                <div class="tl-body">WTI +48%. 합성섬유 핵심 원료 메탄올 직격. Teijin Frontier, Eastman, Coim U.S.A. 폴리에스터 +15~25% 비상 인상.</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot" style="background:#F39C12;"></div>
+                <div class="tl-date">2차 충격</div>
+                <div class="tl-title">해상운임 급등 + 항로 우회</div>
+                <div class="tl-body">중동 경유 노선 차질. 케이프타운 우회 시 운임·기간 추가 부담.</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot" style="background:#27AE60;"></div>
+                <div class="tl-date">한솔 Impact</div>
+                <div class="tl-title">Knit 제품 원가 압박 직접화</div>
+                <div class="tl-body">한솔 주력 합성 니트 원자재 원가 상승 직결. Global Dyeing 염색 공정 에너지 비용 증가 요인.</div>
+              </div>
+            </div>
+            <div class="impact-box">
+              <div class="impact-box-title">🏭 한솔 즉시 점검 사항</div>
+              <div class="impact-box-body">① 합성섬유 원자재 계약 단가 재확인 (Q2~Q3 오더 기준)<br>② 베트남 Global Dyeing 에너지 비용 변동 모니터링<br>③ 바이어와 FOB 단가 재협상 시 원가 근거 선제 준비</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">소비 경제 지표 — 신호 vs 실상</div>
+            <div class="card-tag yellow">DIVERGENCE</div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap chart-h200">
+              <canvas id="consumerChart"></canvas>
+            </div>
+            <div class="divider"></div>
+            <div class="insight-block">
+              <div class="insight-label">핵심 해석</div>
+              <div class="insight-body">
+                명목 Retail Sales <strong>+4.0% YoY</strong>는 인플레이션 착시. 실질 소비지출(Real PCE)은 <strong>+0.1%</strong>에 불과 — 사실상 정체. 소비자들은 에너지·식료품에 지갑을 쓰고 의류를 줄이는 패턴.
+              </div>
+            </div>
+            <div class="insight-block">
+              <div class="insight-label">바이어 오더 함의</div>
+              <div class="insight-body">소비 둔화 → 바이어 재고 보수화 → <strong>하반기 오더 축소 또는 납기 단축 요청</strong> 리스크. 특히 Kohl's·VS 등 중가 브랜드에서 선 확인 필요.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TARIFFS ══════════ -->
+    <div id="sec-trade" class="section">
+      <div class="section-header">
+        <div class="section-title">Tariffs & Trade Policy</div>
+        <div class="section-sub">글로벌 관세 구조의 지각변동 — IEEPA 무효화 이후 새로운 무역 질서</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card red">
+          <div class="kpi-label">CAPE 환급 추산 규모</div>
+          <div class="kpi-value red">$182B</div>
+          <div class="kpi-sub">최대 환급 추산액</div>
+          <span class="kpi-change down">대형기업 집중 논란</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Section 122 만료</div>
+          <div class="kpi-value gold">7/24</div>
+          <div class="kpi-sub">2026년 7월 24일</div>
+          <span class="kpi-change warn">150일 한시 조치</span>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">UFLPA 의류 단속 비중</div>
+          <div class="kpi-value red">22%</div>
+          <div class="kpi-sub">전체 억류 건 중</div>
+          <span class="kpi-change up">▲ 캄보디아 4배 급증</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Section 301 신규 조사</div>
+          <div class="kpi-value gold">16개국</div>
+          <div class="kpi-sub">베트남·인도네시아 포함</div>
+          <span class="kpi-change up">▲ 3월 신규 개시</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">관세 구조 변동 타임라인</div>
+            <div class="card-tag navy">2026 상반기</div>
+          </div>
+          <div class="card-body">
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-dot" style="background:#27AE60;"></div>
+                <div class="tl-date">2026년 초</div>
+                <div class="tl-title">대법원 — IEEPA Liberation Day 관세 무효화</div>
+                <div class="tl-body">헌법상 권한 남용 판결. 15% 글로벌 보편관세 폐지. CAPE 환급 시스템 가동.</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot" style="background:#E67E22;"></div>
+                <div class="tl-date">즉각 대응</div>
+                <div class="tl-title">Section 122 — 10% 보편관세 재부과</div>
+                <div class="tl-body">최대 150일 한시 조치. 7월 24일 만료. CIT에서 사법 심리 진행 중.</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot" style="background:#C0392B;"></div>
+                <div class="tl-date">3월 신규</div>
+                <div class="tl-title">Section 301 — 2건 신규 조사 개시</div>
+                <div class="tl-body">① 구조적 공급과잉: 중국·베트남·한국·인도네시아 등 16개국<br>② 강제노동: 베트남·캄보디아·방글라데시·인도 등 포함</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot" style="background:#8E44AD;"></div>
+                <div class="tl-date">입법 시도</div>
+                <div class="tl-title">Last Sale Valuation Act — First Sale Rule 폐지 법안</div>
+                <div class="tl-body">관세 평가 기준을 최초거래가 → 미국 수출 직전 가격으로 변경 시도. 통과 시 바이어 원가 구조 급변.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">UFLPA 집행 변화 — 한솔 생산국 직접 영향</div>
+            <div class="card-tag red">URGENT</div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap chart-h200">
+              <canvas id="uflpaChart"></canvas>
+            </div>
+            <div class="divider"></div>
+            <table class="risk-table">
+              <thead>
+                <tr><th>국가</th><th>상태</th><th>비고</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>🇻🇳 베트남</td>
+                  <td><span class="risk-dot" style="background:#E67E22;"></span>주의</td>
+                  <td>억류 건 2위 / Section 301 조사 포함</td>
+                </tr>
+                <tr>
+                  <td>🇰🇭 캄보디아</td>
+                  <td><span class="risk-dot" style="background:#C0392B;"></span>긴급</td>
+                  <td>전월비 <strong>+400%</strong> 폭증 — Cambo Unisoll 즉각 대응</td>
+                </tr>
+                <tr>
+                  <td>🇮🇩 인도네시아</td>
+                  <td><span class="risk-dot" style="background:#E67E22;"></span>주의</td>
+                  <td>Section 301 강제노동 조사 포함</td>
+                </tr>
+                <tr>
+                  <td>🇳🇮 니카라과</td>
+                  <td><span class="risk-dot" style="background:#F39C12;"></span>모니터링</td>
+                  <td>중남미 우회 소싱 단속 범주</td>
+                </tr>
+                <tr>
+                  <td>🇬🇹 과테말라</td>
+                  <td><span class="risk-dot" style="background:#27AE60;"></span>양호</td>
+                  <td>직접 단속 대상 아님</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="impact-box">
+              <div class="impact-box-title">🔑 중국 Blocking Regulation 주의</div>
+              <div class="impact-box-body">4/14 중국 국무원 발표. 서방 규정 준수 기업을 '악의적 주체'로 지정 위협. UFLPA 대응 서류와 중국 원사 공급망 투명화 작업 동시 진행 시 법적 리스크 상충 가능성.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESG 규제 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">ESG & 환경 규제 — 소싱 원가 추가 상승 요인</div>
+          <div class="card-tag yellow">2026 하반기 시행</div>
+        </div>
+        <div class="card-body">
+          <div class="grid-3" style="margin:0;">
+            <div class="insight-block">
+              <div class="insight-label">캘리포니아 SB253/261</div>
+              <div class="insight-title">GHG 배출 공시 의무화</div>
+              <div class="insight-body">Scope 1·2 보고 기한 <strong>2026년 8월 10일</strong>. 대형 바이어(Walmart, Target) 공급망 포함 데이터 요구 가능성.</div>
+            </div>
+            <div class="insight-block">
+              <div class="insight-label">PFAS 규제</div>
+              <div class="insight-title">의류·섬유 PFAS 전면 금지</div>
+              <div class="insight-body">연방 차원 <strong>2년 내 전면 금지</strong>. 기능성 소재(방수·발수) 대체 원자재 전환 비용 발생.</div>
+            </div>
+            <div class="insight-block">
+              <div class="insight-label">한솔 대응 현황</div>
+              <div class="insight-title">SBTi 2033 목표 유지</div>
+              <div class="insight-body">탄소 54.6% 감축 목표. Unisoll Vina 태양광 60% 재생에너지. UNFCCC 패션헌장 가입 기업으로 선제 대응 중.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ RETAIL ══════════ -->
+    <div id="sec-retail" class="section">
+      <div class="section-header">
+        <div class="section-title">Retail & Brands</div>
+        <div class="section-sub">생존을 위한 체질 개선 — 폐점 러시와 옴니채널 투자의 양극화</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card red">
+          <div class="kpi-label">美 폐점 전망 (5년 내)</div>
+          <div class="kpi-value red">40,000</div>
+          <div class="kpi-sub">UBS 추산 / 매장 수</div>
+          <span class="kpi-change up">백화점·전문점 집중</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">AEO Sydney Sweeney 캠페인</div>
+          <div class="kpi-value gold">56B</div>
+          <div class="kpi-sub">Impressions 달성</div>
+          <span class="kpi-change down">동일매장 매출 성장</span>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">QVC 파산 부채</div>
+          <div class="kpi-value red">$5B</div>
+          <div class="kpi-sub">파산 보호 신청</div>
+          <span class="kpi-change up">라이브커머스 한계</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">1분기 기업 파산 (S&P)</div>
+          <div class="kpi-value gold">180건</div>
+          <div class="kpi-sub">대규모 법인 기준</div>
+          <span class="kpi-change up">▲ 급증</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">주요 바이어 동향 — 한솔 관점</div>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div class="stat-row" style="padding:14px 18px;">
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:17px; margin-bottom:3px;">🏪 Walmart</div>
+                <div style="font-size:16px; color:var(--text-sub);">AI 플랫폼 'Squiggly'·'Sparky' 구축. 옴니채널 투자 지속. Sam's Club 1시간 배송. 건전한 성장.</div>
+              </div>
+              <span class="pill green">우호적</span>
+            </div>
+            <div class="stat-row" style="padding:14px 18px;">
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:17px; margin-bottom:3px;">🎯 Target</div>
+                <div style="font-size:16px; color:var(--text-sub);">저회전 상품 제거, 독점브랜드 강화. Gen Z 공략 Parke 컬렉션. 픽업 허브 전환 투자.</div>
+              </div>
+              <span class="pill yellow">주시</span>
+            </div>
+            <div class="stat-row" style="padding:14px 18px;">
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:17px; margin-bottom:3px;">🦌 A&F (ANF)</div>
+                <div style="font-size:16px; color:var(--text-sub);">AEO와 함께 Sydney Sweeney 캠페인 성공. Gen Z 프리미엄 포지셔닝 강화. 한솔 최고 마진 바이어.</div>
+              </div>
+              <span class="pill green">양호</span>
+            </div>
+            <div class="stat-row" style="padding:14px 18px;">
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:17px; margin-bottom:3px;">🌺 VS & Co.</div>
+                <div style="font-size:16px; color:var(--text-sub);">중가 의류 소비 둔화 직격탄 가능성. 재고 보수화 경향 모니터링 필요.</div>
+              </div>
+              <span class="pill yellow">주시</span>
+            </div>
+            <div class="stat-row" style="padding:14px 18px; bor
